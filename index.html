@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Pappa di Natale 🎄 – Un gioco per Francesca</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-row">
+      <div id="meal">Pappa 1/3</div>
+      <div class="bar"><div id="bar-fill"></div></div>
+      <button id="mute" title="Audio on/off">🔊</button>
+    </div>
+    <div id="hint"></div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- Intro -->
+  <div id="intro" class="overlay">
+    <div class="card">
+      <div class="emoji">👶🥄🎄</div>
+      <h1>Buon Natale, Francesca!</h1>
+      <p>La piccola ha appena mangiato la pappa… e si è sporcata <b>dappertutto</b>! 🥕🍫🍅</p>
+      <p>Prendi il panno e <b>strofina via le macchie</b> da faccina e manine.
+        Pulisci la bimba dopo <b>3 pappe</b> per scoprire il tuo regalo 🎁</p>
+      <p class="small">Un piccolo allenamento per quando arriverà lei 💕</p>
+      <button id="start" class="btn">Inizia a pulire! 🧽</button>
+    </div>
+  </div>
+
+  <!-- Prize -->
+  <div id="prize" class="overlay hidden">
+    <div class="card prize-card">
+      <h1>Bravissima mamma! 🎉</h1>
+      <p>La bimba è pulitissima ✨<br />Ecco i tuoi regali di Natale da parte di <b>Matteo</b> ❤️</p>
+      <div class="gifts">
+        <div class="slot" data-src="assets/buono-trattamento-gravidanza.jpg" data-alt="Buono per un trattamento olistico in gravidanza">
+          <button class="gift"><span class="box">🎁</span><span>Apri il regalo n°1</span></button>
+        </div>
+        <div class="slot" data-src="assets/buono-yoga-post-parto.jpg" data-alt="Buono regalo corso di yoga post-parto mamma e bebè">
+          <button class="gift"><span class="box">🎁</span><span>Apri il regalo n°2</span></button>
+        </div>
+      </div>
+      <p id="prize-note" class="small hidden">Tocca un buono per vederlo a tutto schermo.</p>
+      <button id="again" class="btn btn-ghost hidden">Gioca ancora 🔁</button>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="hidden"><img alt="" /></div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>
