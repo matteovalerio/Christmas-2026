@@ -14,11 +14,15 @@ const PATIENCE = 5;          // seconds before the tantrum
 const FIRST_DELAY = [3, 5];
 const NEXT_DELAY = [6, 10];
 
-const REQUESTS = [
-  'Mamma, guarda! 👀', 'Mamma, ho fame! 🍪', 'Giochi con me? 🧸', 'Mamma, mi scappa! 🚽',
-  'Dov\'è il mio trenino? 🚂', 'Mi leggi una storia? 📖', 'Mamma! Mamma! Mammaaa!', 'Voglio il latte! 🥛',
-  'Guarda che disegno! 🖍️', 'Mi prendi in braccio? 🤗',
-];
+// the five catchphrases come first (in random order), then the others
+const MUST_SAY = ['Mamma guarda! 👀', 'Pasta al ragù! 🍝', 'Latte e botti! 🥛', 'Papà via! 🙅', 'Mia mammaaaaa! 🤗'];
+const EXTRA = ['Mamma, ho fame! 🍪', 'Giochi con me? 🧸', 'Mi prendi in braccio? 🤗', 'Guarda che disegno! 🖍️'];
+const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+let phraseBag = [];
+function nextPhrase() {
+  if (!phraseBag.length) phraseBag = shuffle(MUST_SAY).concat(shuffle(MUST_SAY.concat(EXTRA)));
+  return phraseBag.shift();
+}
 
 function makeBrother() {
   const g = new THREE.Group();
@@ -193,11 +197,11 @@ export function createBrother() {
     b.setFace('shout');
     scene.add(b.group);
     voice.mamma();
-    placeBubble(pick(REQUESTS), true);
+    placeBubble(nextPhrase(), true);
     bubbleCount.textContent = `👆 0/${TAPS_NEEDED}`;
     tween(0.45, (k) => { slide = k; }, easeOutBack).then(() => { if (state === 'enter') state = 'asking'; });
   }
-  function leave(next = rand(...NEXT_DELAY)) {
+  function leave(next = rand(...(level?.brotherDelay?.next || NEXT_DELAY))) {
     state = 'leave';
     bubble.classList.add('hidden');
     const s0 = slide;
@@ -245,7 +249,7 @@ export function createBrother() {
     start(lvl) {
       level = lvl;
       state = 'away';
-      timer = rand(...FIRST_DELAY);
+      timer = rand(...(lvl.brotherDelay?.first || FIRST_DELAY));
     },
     stop() {
       level = null;

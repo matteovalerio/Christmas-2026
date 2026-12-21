@@ -301,6 +301,7 @@ export function createCambio(ctx) {
       text: 'Cambia il pannolino seguendo i passaggi: <b>apri</b>, <b>togli</b>, <b>pulisci</b>, <b>cremina</b>, <b>pannolino nuovo</b>, <b>chiudi</b>.<br>Fai in fretta: quando il sederino è scoperto parte il tempo… e se finisce, <b>pipì!</b> 💦',
       brother: 'Se fa i capricci, ti fa <b>perdere 6 secondi</b> preziosi!',
     },
+    brotherDelay: { first: [1.5, 2.5], next: [3, 5] },
     canDisturb: () => active && !busy && step !== 'success',
     disturb() {
       baby.setMouth('open');

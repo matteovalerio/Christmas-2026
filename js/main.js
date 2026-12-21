@@ -137,8 +137,13 @@ function showVoucher(slot, animate = true) {
   img.className = 'voucher' + (animate ? '' : ' still');
   img.src = slot.dataset.src;
   img.alt = slot.dataset.alt;
+  const dl = document.createElement('a');
+  dl.className = 'download';
+  dl.href = slot.dataset.src;
+  dl.download = slot.dataset.file;
+  dl.textContent = '⬇️ Scarica il buono';
   slot.innerHTML = '';
-  slot.appendChild(img);
+  slot.append(img, dl);
 }
 function showPrize() {
   mode = 'prize';

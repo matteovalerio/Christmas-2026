@@ -6,9 +6,7 @@ import { makeBaby } from './baby.js';
 import { FOODS, spawnDirt, clearDirt, wipeStep, dirt } from './dirt.js';
 
 const MEALS = [
-  { bites: 3, perBite: 3, slaps: 0, mischief: 0, intro: 'Prima pappa: carote! 🥕' },
-  { bites: 3, perBite: 3, slaps: 2, mischief: 0, intro: 'Seconda pappa… con le manine! 🙌' },
-  { bites: 4, perBite: 3, slaps: 2, mischief: 3, intro: 'Ultima pappa: il dolce! 🍫' },
+  { bites: 3, perBite: 3, slaps: 1, mischief: 1, intro: 'È pronta la pappa! 🥕' },
 ];
 
 export function createPappa(ctx) {
@@ -54,7 +52,7 @@ export function createPappa(ctx) {
   let state = 'idle', mealIndex = 0, mealTotal = 0, mealCleaned = 0, mischiefLeft = 0, mischiefTimer = 0;
 
   const updateHud = () => {
-    ui.setTitle(`🥄 Pappa ${Math.min(mealIndex + 1, MEALS.length)}/${MEALS.length}`);
+    ui.setTitle('🥄 Pappa');
     ui.setProgress(mealTotal ? mealCleaned / mealTotal : 0);
   };
   function addDirt(region, food) {
@@ -179,9 +177,10 @@ export function createPappa(ctx) {
     framing: { look: new THREE.Vector3(0, -0.15, 0.4), halfW: 2.95, halfH: 2.75 },
     card: {
       title: '🥄 La pappa',
-      text: 'La bimba mangia… e si sporca tutta! Strofina il panno sulle macchie di <b>faccina</b> e <b>manine</b>. Supera <b>3 pappe</b> per vincere questa porta.',
+      text: 'La bimba mangia… e si sporca tutta! Strofina il panno sulle macchie di <b>faccina</b> e <b>manine</b>. Pulisci tutto per vincere questa porta.',
       brother: 'Se fa i capricci, <b>lancia la pappa</b> sulla sorellina!',
     },
+    brotherDelay: { first: [1.5, 2.5], next: [3, 5] },
     canDisturb: () => state === 'cleaning' || state === 'feeding',
     disturb() {
       sfx.splat();

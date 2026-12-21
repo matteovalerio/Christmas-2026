@@ -165,3 +165,9 @@ body.night { background: radial-gradient(ellipse at 50% 35%, #1d2b52 0%, #0e1630
 }
 .locked .box { font-size: 64px; line-height: 1; }
 .voucher.still { animation: none; }
+.slot { flex-direction: column; gap: 10px; }
+.download {
+  display: inline-block; text-decoration: none; font-weight: 700; color: #fff; background: #2f5d9f;
+  padding: 9px 18px; border-radius: 999px; box-shadow: 0 4px 0 #1d3a66;
+}
+.download:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d3a66; }
