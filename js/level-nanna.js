@@ -210,6 +210,14 @@ export function createNanna(ctx) {
     card: {
       title: '🌙 La nanna',
       text: 'Dondola la culla con un <b>ritmo regolare</b>: sinistra, destra, sinistra… segui il pallino che oscilla.<br>Troppo veloce o a scatti e la bimba si sveglia! 😱<br><span class="small">Usa i pulsanti ⬅️ ➡️, le frecce della tastiera oppure inclina il telefono 📱</span>',
+      brother: 'Se fa i capricci, <b>urla e sveglia</b> la sorellina! Dondola con una mano e coccolalo con l\'altra.',
+    },
+    canDisturb: () => running,
+    disturb() {
+      if (!running) return;
+      sleep = clamp(sleep - 0.25);
+      ui.setProgress(sleep);
+      bad('Ha svegliato la bimba! 😱');
     },
     enter() {
       scene.add(env);

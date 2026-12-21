@@ -139,3 +139,29 @@ body.night #hint { color: #fff6c8; }
 }
 #lightbox img { max-width: 100%; max-height: 100%; border-radius: 10px; }
 body.night { background: radial-gradient(ellipse at 50% 35%, #1d2b52 0%, #0e1630 60%, #070b1c 100%); }
+
+/* Big brother */
+#bubble {
+  position: fixed; left: 0; top: 0; z-index: 5; max-width: 220px; border: 0; cursor: pointer;
+  background: #fff; color: #2f4a1f; font: inherit; font-weight: 700; font-size: 17px; text-align: center;
+  border-radius: 20px; padding: 10px 14px 8px; box-shadow: 0 5px 0 #c9d9bf, 0 10px 24px rgba(0,0,0,.35);
+  display: flex; flex-direction: column; gap: 6px; align-items: stretch; touch-action: manipulation;
+  animation: bubble-pop .3s cubic-bezier(.3,1.6,.5,1);
+}
+#bubble.urgent { animation: shake .25s infinite; background: #fff1f1; }
+#bubble.no-bar .bubble-bar, #bubble.no-bar #bubble-count { display: none; }
+.bubble-bar { height: 8px; border-radius: 999px; background: #e7eee1; overflow: hidden; }
+#bubble-bar { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ff5d6c, #ffd23f, #5dbb63); }
+#bubble-count { font-size: 14px; color: #c62f3a; }
+@keyframes bubble-pop { from { transform: scale(.4); opacity: 0; } }
+@keyframes shake { 0%, 100% { margin-left: 0; } 25% { margin-left: -4px; } 75% { margin-left: 4px; } }
+.brother-note {
+  display: block; margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: #e9f8ec;
+  border: 2px dashed #2f9d5a; font-size: 15px;
+}
+.locked {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 22px; border-radius: 22px;
+  background: #ece6dc; color: #7a6a5a; font-weight: 700; border: 3px dashed #c9b9a5;
+}
+.locked .box { font-size: 64px; line-height: 1; }
+.voucher.still { animation: none; }

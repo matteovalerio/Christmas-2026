@@ -299,6 +299,20 @@ export function createCambio(ctx) {
     card: {
       title: '🧷 Il cambio',
       text: 'Cambia il pannolino seguendo i passaggi: <b>apri</b>, <b>togli</b>, <b>pulisci</b>, <b>cremina</b>, <b>pannolino nuovo</b>, <b>chiudi</b>.<br>Fai in fretta: quando il sederino è scoperto parte il tempo… e se finisce, <b>pipì!</b> 💦',
+      brother: 'Se fa i capricci, ti fa <b>perdere 6 secondi</b> preziosi!',
+    },
+    canDisturb: () => active && !busy && step !== 'success',
+    disturb() {
+      baby.setMouth('open');
+      baby.wiggle = 0.14;
+      setTimeout(() => { if (step !== 'success') baby.setMouth('smile'); }, 900);
+      if (timerOn) {
+        timeLeft = Math.max(1, timeLeft - 6);
+        showTimer();
+        toast('Che confusione! −6s ⏱️', 1300);
+      } else {
+        toast('La bimba si è spaventata! 😣', 1300);
+      }
     },
     enter() {
       scene.add(env);

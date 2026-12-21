@@ -180,6 +180,20 @@ export function createPappa(ctx) {
     card: {
       title: '🥄 La pappa',
       text: 'La bimba mangia… e si sporca tutta! Strofina il panno sulle macchie di <b>faccina</b> e <b>manine</b>. Supera <b>3 pappe</b> per vincere questa porta.',
+      brother: 'Se fa i capricci, <b>lancia la pappa</b> sulla sorellina!',
+    },
+    canDisturb: () => state === 'cleaning' || state === 'feeding',
+    disturb() {
+      sfx.splat();
+      baby.wiggle = 0.14;
+      baby.setMouth('open');
+      toast('Ha lanciato la pappa! 🍝', 1300);
+      head.updateMatrixWorld();
+      const food = pick(FOODS);
+      splash(head.localToWorld(new THREE.Vector3(0, -0.2, 1.3)), food.color, 18);
+      addDirt('face', food);
+      addDirt('face', food);
+      addDirt(Math.random() < 0.5 ? 'left' : 'right', food);
     },
     enter() {
       scene.add(env);

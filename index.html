@@ -17,7 +17,7 @@
 
   <!-- Door picker -->
   <div id="hub-ui" class="hidden">
-    <div class="hub-title">Scegli una porta 🚪</div>
+    <div class="hub-title" id="hub-title">Scegli una porta 🚪</div>
     <div id="hub-count">Prove superate: 0/3</div>
   </div>
 
@@ -52,7 +52,7 @@
       <h1>Buon Natale, Francesca!</h1>
       <p>Dietro <b>tre porte</b> ti aspettano tre prove da super mamma:</p>
       <p class="list">🥄 <b>la pappa</b> &nbsp;·&nbsp; 🌙 <b>la nanna</b> &nbsp;·&nbsp; 🧷 <b>il cambio</b></p>
-      <p>Superale tutte e tre per scoprire i tuoi <b>2 regali</b> 🎁</p>
+      <p>Superale tutte e tre per scoprire il <b>primo regalo</b> 🎁<br>…e poi rifalle con una sorpresa per sbloccare il <b>secondo</b>!</p>
       <p class="small">Un piccolo allenamento per quando arriverà lei 💕</p>
       <button id="start" class="btn">Iniziamo! ✨</button>
     </div>
@@ -71,8 +71,8 @@
   <!-- Prize -->
   <div id="prize" class="overlay hidden">
     <div class="card prize-card">
-      <h1>Bravissima mamma! 🎉</h1>
-      <p>Pappa, nanna e cambio: promossa a pieni voti ✨<br />Ecco i tuoi regali di Natale da parte di <b>Matteo</b> ❤️</p>
+      <h1 id="prize-title">Bravissima mamma! 🎉</h1>
+      <p id="prize-text"></p>
       <div class="gifts">
         <div class="slot" data-src="assets/buono-trattamento-gravidanza.jpg" data-alt="Buono per un trattamento olistico in gravidanza">
           <button class="gift"><span class="box">🎁</span><span>Apri il regalo n°1</span></button>
@@ -82,9 +82,28 @@
         </div>
       </div>
       <p id="prize-note" class="small hidden">Tocca un buono per vederlo a tutto schermo.</p>
+      <button id="next" class="btn hidden">Sblocca il regalo n°2 👦 ➜</button>
       <button id="again" class="btn btn-ghost hidden">Gioca ancora 🔁</button>
     </div>
   </div>
+
+  <!-- Round 2 intro -->
+  <div id="brother-intro" class="overlay hidden">
+    <div class="card">
+      <div class="emoji">👦🦌</div>
+      <h1>Arriva il fratellone!</h1>
+      <p>Per il <b>secondo regalo</b> rifai le stesse 3 prove… ma il <b>fratello più grande</b> vuole attenzioni e ti chiamerà di continuo: <i>«Mamma! Mamma!»</i></p>
+      <p>Quando si affaccia, <b>toccalo 3 volte</b> (o tocca il suo fumetto) prima che finisca la pazienza. Se lo ignori fa i capricci… e combina un guaio! 😤</p>
+      <button id="brother-go" class="btn">Ok, ci provo! 💪</button>
+    </div>
+  </div>
+
+  <!-- Big brother speech bubble -->
+  <button id="bubble" class="hidden">
+    <span id="bubble-text"></span>
+    <span class="bubble-bar"><span id="bubble-bar"></span></span>
+    <span id="bubble-count">👆 0/3</span>
+  </button>
 
   <div id="lightbox" class="hidden"><img alt="" /></div>
   <div id="fade"></div>
