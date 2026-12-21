@@ -1,19 +1,27 @@
-# Pappa di Natale 🎄👶
+# Le 3 porte di Natale 🎄🚪
 
-Un piccolo gioco in three.js: la bimba mangia la pappa e si sporca. Strofina il panno
-su faccina e manine per pulirla. Dopo 3 pappe si sbloccano i due buoni regalo.
+Un gioco in three.js: tre porte, tre prove da mamma. Superale tutte e tre per sbloccare i due buoni regalo.
+
+1. **🥄 Pappa**: la bimba mangia e si sporca. Strofina il panno su faccina e manine (3 pappe).
+2. **🌙 Nanna**: dondola la culla con un ritmo regolare (pulsanti ⬅️ ➡️, frecce della tastiera o inclinando il telefono). Se vai troppo veloce o a scatti, la bimba si sveglia.
+3. **🧷 Cambio**: apri, togli, pulisci, cremina, pannolino nuovo, chiudi. Se il tempo finisce… pipì, e si ricomincia a pulire.
+
+Le prove superate restano salvate nel browser; "Gioca ancora" le azzera.
 
 ## Come giocare
-Apri `index.html` da un server web statico (i moduli ES non funzionano aprendo il file con `file://`):
+Serve un server web statico (i moduli ES non funzionano con `file://`):
 
 ```bash
 python3 -m http.server 8000
 # poi apri http://localhost:8000
 ```
 
-Funziona anche con GitHub Pages (Settings → Pages → branch). Funziona con mouse e touch.
+Online: https://matteovalerio.github.io/Christmas-2026/
 
 ## File
-- `index.html`, `style.css`, `game.js`: il gioco
-- `vendor/`: three.js r187 (incluso nel repo, nessun CDN necessario)
-- `assets/`: i due buoni mostrati come premio
+- `index.html`, `style.css`
+- `js/main.js`: porte, passaggio tra livelli, premio
+- `js/core.js`: scena, camera, animazioni, particelle, audio, input
+- `js/baby.js`: la bimba 3D; `js/dirt.js`: macchie e pulizia
+- `js/hub.js`, `js/level-pappa.js`, `js/level-nanna.js`, `js/level-cambio.js`
+- `vendor/`: three.js r187; `assets/`: i due buoni

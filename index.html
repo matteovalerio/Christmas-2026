@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Pappa di Natale 🎄 – Un gioco per Francesca</title>
+  <title>Le 3 porte di Natale 🎄 – Un gioco per Francesca</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -15,14 +15,32 @@
 <body>
   <canvas id="scene"></canvas>
 
-  <!-- HUD -->
+  <!-- Door picker -->
+  <div id="hub-ui" class="hidden">
+    <div class="hub-title">Scegli una porta 🚪</div>
+    <div id="hub-count">Prove superate: 0/3</div>
+  </div>
+
+  <!-- In-level HUD -->
   <div id="hud" class="hidden">
     <div class="hud-row">
-      <div id="meal">Pappa 1/3</div>
+      <button id="back" class="round" title="Torna alle porte">🚪</button>
+      <div id="level-name">Pappa</div>
       <div class="bar"><div id="bar-fill"></div></div>
-      <button id="mute" title="Audio on/off">🔊</button>
+      <button id="mute" class="round" title="Audio on/off">🔊</button>
     </div>
+    <div id="timer" class="hidden"></div>
     <div id="hint"></div>
+  </div>
+
+  <!-- Rocking controls (level 2) -->
+  <div id="rock" class="hidden">
+    <div id="metro"><div class="track"><div id="metro-dot"></div></div><span>segui il ritmo</span></div>
+    <div class="rock-btns">
+      <button id="rock-left" class="rock-btn">⬅️</button>
+      <button id="rock-tilt" class="rock-tilt hidden">📱 Usa il telefono</button>
+      <button id="rock-right" class="rock-btn">➡️</button>
+    </div>
   </div>
 
   <div id="toast"></div>
@@ -30,13 +48,23 @@
   <!-- Intro -->
   <div id="intro" class="overlay">
     <div class="card">
-      <div class="emoji">👶🥄🎄</div>
+      <div class="emoji">🚪🚪🚪</div>
       <h1>Buon Natale, Francesca!</h1>
-      <p>La piccola ha appena mangiato la pappa… e si è sporcata <b>dappertutto</b>! 🥕🍫🍅</p>
-      <p>Prendi il panno e <b>strofina via le macchie</b> da faccina e manine.
-        Pulisci la bimba dopo <b>3 pappe</b> per scoprire il tuo regalo 🎁</p>
+      <p>Dietro <b>tre porte</b> ti aspettano tre prove da super mamma:</p>
+      <p class="list">🥄 <b>la pappa</b> &nbsp;·&nbsp; 🌙 <b>la nanna</b> &nbsp;·&nbsp; 🧷 <b>il cambio</b></p>
+      <p>Superale tutte e tre per scoprire i tuoi <b>2 regali</b> 🎁</p>
       <p class="small">Un piccolo allenamento per quando arriverà lei 💕</p>
-      <button id="start" class="btn">Inizia a pulire! 🧽</button>
+      <button id="start" class="btn">Iniziamo! ✨</button>
+    </div>
+  </div>
+
+  <!-- Level instructions -->
+  <div id="level-card" class="overlay hidden">
+    <div class="card">
+      <h1 id="lc-title"></h1>
+      <p id="lc-text"></p>
+      <button id="lc-go" class="btn">Via! ▶</button>
+      <div><button id="lc-back" class="btn-link">⬅ Torna alle porte</button></div>
     </div>
   </div>
 
@@ -44,7 +72,7 @@
   <div id="prize" class="overlay hidden">
     <div class="card prize-card">
       <h1>Bravissima mamma! 🎉</h1>
-      <p>La bimba è pulitissima ✨<br />Ecco i tuoi regali di Natale da parte di <b>Matteo</b> ❤️</p>
+      <p>Pappa, nanna e cambio: promossa a pieni voti ✨<br />Ecco i tuoi regali di Natale da parte di <b>Matteo</b> ❤️</p>
       <div class="gifts">
         <div class="slot" data-src="assets/buono-trattamento-gravidanza.jpg" data-alt="Buono per un trattamento olistico in gravidanza">
           <button class="gift"><span class="box">🎁</span><span>Apri il regalo n°1</span></button>
@@ -58,9 +86,9 @@
     </div>
   </div>
 
-  <!-- Lightbox -->
   <div id="lightbox" class="hidden"><img alt="" /></div>
+  <div id="fade"></div>
 
-  <script type="module" src="game.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
