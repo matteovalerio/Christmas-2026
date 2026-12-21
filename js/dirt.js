@@ -1,84 +1,119 @@
 import {
-  THREE, scene, camera, rand, pick, canvasTex, pointer, pxPerUnit, raycaster, isShown,
-  cloth, clothMesh, CLOTH_Z, sparkle, bubbles, sfx, tween, easeOutBack, now,
+  THREE, V, Spring, scene, camera, rand, pick, pointer, pxPerUnit, raycaster, isShown,
+  cloth, CLOTH_Z, clothState, sparkle, bubbles, sfx, now, clamp,
 } from './core.js';
+import { gradient } from './sdf.js';
 
 export const FOODS = [
-  { name: 'carota', color: 0xf08a24 },
+  { name: 'carota', color: 0xf07a1c },
   { name: 'spinaci', color: 0x6f9e2c },
   { name: 'cioccolato', color: 0x6a3a1c },
-  { name: 'pomodoro', color: 0xd13a22 },
-  { name: 'zucca', color: 0xf2b134 },
+  { name: 'pomodoro', color: 0xcf2f1c },
+  { name: 'zucca', color: 0xf0a81f },
 ];
 
-function blobTexture() {
-  return canvasTex(128, (g, s) => {
-    const cx = s / 2, cy = s / 2, n = 14;
-    const pts = [];
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2;
-      const r = rand(30, 44);
-      pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
-    }
-    const grad = g.createRadialGradient(cx - 8, cy - 8, 4, cx, cy, 48);
-    grad.addColorStop(0, '#ffffff');
-    grad.addColorStop(1, '#c9c9c9');
-    g.fillStyle = grad;
-    g.beginPath();
-    for (let i = 0; i < n; i++) {
-      const p = pts[i], q = pts[(i + 1) % n], r = pts[(i + 2) % n];
-      if (i === 0) g.moveTo((p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
-      g.quadraticCurveTo(q[0], q[1], (q[0] + r[0]) / 2, (q[1] + r[1]) / 2);
-    }
-    g.closePath();
-    g.fill();
-    for (let i = 0; i < 6; i++) {
-      const a = rand(0, Math.PI * 2), d = rand(44, 58);
-      g.beginPath();
-      g.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, rand(3, 7), 0, Math.PI * 2);
-      g.fill();
-    }
-    g.fillStyle = 'rgba(255,255,255,0.9)';
-    g.beginPath();
-    g.ellipse(cx - 12, cy - 14, 9, 5, -0.6, 0, Math.PI * 2);
-    g.fill();
-  });
-}
-const BLOB_TEXTURES = Array.from({ length: 5 }, blobTexture);
-
 export const dirt = [];
+
+/**
+ * A thick, glossy blob of purée. It is modelled directly on the sculpted surface (every vertex is
+ * projected on the distance field of the skin) so it wraps around cheeks, nose and fingers.
+ */
+const RINGS = 7, SEG = 30;
+function splatGeometry(object, point, size, thick) {
+  const f = object.userData.sdf;
+  const n0 = gradient(f, point.x, point.y, point.z, V());
+  const down = V(0, -1, 0).addScaledVector(n0, n0.y);
+  if (down.lengthSq() < 0.01) down.set(1, 0, 0).addScaledVector(n0, -n0.x);
+  down.normalize();
+  const side = V().crossVectors(down, n0);
+  const P = [], I = [];
+  const n = V(), p = V();
+  const blob = (cx, cy, R, seed, drip, h0) => {
+    const o0 = P.length / 3;
+    for (let r = 0; r <= RINGS; r++) for (let s = 0; s < SEG; s++) {
+      const a = (s / SEG) * Math.PI * 2, k = r / RINGS;
+      const lobes = 1 + 0.12 * Math.sin(a * 2 + seed) + 0.07 * Math.sin(a * 5 + seed * 2.3) + 0.03 * Math.sin(a * 9 + seed * 4.1);
+      const d = drip * (Math.exp(-(((a - 0.3) / 0.17) ** 2)) + 0.65 * Math.exp(-(((a - 5.8) / 0.15) ** 2)));   // runs down
+      const rad = R * k * (lobes + d * k);
+      const x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad;
+      p.copy(point).addScaledVector(down, x).addScaledVector(side, y);
+      for (let i = 0; i < 4; i++) {
+        gradient(f, p.x, p.y, p.z, n);
+        p.addScaledVector(n, -clamp(f(p.x, p.y, p.z), -0.2, 0.2));
+      }
+      const lump = 1 + 0.2 * Math.sin(x * 38 + seed * 3) * Math.sin(y * 34 + seed);
+      const h = r === RINGS ? -0.012 : h0 * Math.sqrt(Math.max(0, 1 - k * k)) * lump * (1 + 0.5 * d) + 0.006;
+      p.addScaledVector(n, h);
+      P.push(p.x, p.y, p.z);
+      if (r < RINGS) {
+        const i = o0 + r * SEG + s, j = o0 + r * SEG + ((s + 1) % SEG);
+        I.push(i, i + SEG, j, j, i + SEG, j + SEG);
+      }
+    }
+  };
+  const R = size / 2;
+  blob(0, 0, R * 0.92, rand(0, 9), rand(0.4, 1.1), thick);
+  for (let i = 0; i < 4; i++) {
+    const a = rand(0, 6.28), q = R * rand(1.15, 1.5);
+    blob(Math.cos(a) * q, Math.sin(a) * q, R * rand(0.1, 0.22), rand(0, 9), 0, thick * 0.6);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setIndex(I);
+  return { g, n0 };
+}
 
 /**
  * Splat a stain on the first visible surface the camera sees in the direction of aim().
  * Only surfaces whose userData.dirtable === want are accepted.
  */
-export function spawnDirt({ targets, aim, want, food = pick(FOODS), size = [0.24, 0.4] }) {
+export function spawnDirt({ targets, aim, want, food = pick(FOODS), size = [0.3, 0.46], thick = 0.05 }) {
   scene.updateMatrixWorld(true);
-  for (let attempt = 0; attempt < 40; attempt++) {
+  for (let attempt = 0; attempt < 30; attempt++) {
     const target = aim();
     raycaster.set(camera.position, target.sub(camera.position).normalize());
     const hit = raycaster.intersectObjects(targets, false).find((h) => isShown(h.object));
     if (!hit || hit.object.userData.dirtable !== want) continue;
-    const { anchor, offset } = hit.object.userData;
-    const n = hit.face.normal.clone().applyMatrix3(new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)).normalize();
-    const material = new THREE.MeshStandardMaterial({
-      map: pick(BLOB_TEXTURES), color: food.color, transparent: true, roughness: 0.3,
-      depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-    });
-    const s = rand(size[0], size[1]);
-    const d = new THREE.Mesh(new THREE.PlaneGeometry(s, s), material);
-    d.position.copy(hit.point).addScaledVector(n, offset + (dirt.length % 12) * 0.0008);
-    d.lookAt(hit.point.clone().addScaledVector(n, 2));
-    d.rotateZ(rand(0, Math.PI * 2));
+    const o = hit.object, { anchor } = o.userData;
+    const local = o.worldToLocal(hit.point.clone());
+    const { g, n0 } = splatGeometry(o, local, rand(size[0], size[1]), thick);
+    // object space -> decal space (origin on the skin, z along the normal)
+    const d = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({
+      color: food.color, roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.12, envMapIntensity: 1.1,
+      transparent: true, opacity: food.opacity ?? 1, side: THREE.DoubleSide,
+    }));
+    d.position.copy(hit.point);
+    const nw = n0.clone().applyMatrix3(new THREE.Matrix3().getNormalMatrix(o.matrixWorld)).normalize();
+    d.lookAt(hit.point.clone().add(nw));
+    d.updateMatrixWorld(true);
+    g.applyMatrix4(o.matrixWorld).applyMatrix4(d.matrixWorld.clone().invert());
+    g.computeVertexNormals();
     d.renderOrder = 2;
+    d.receiveShadow = true;
     anchor.attach(d);
-    d.userData = { health: 1, food };
-    d.scale.setScalar(0.01);
+    d.userData = {
+      health: 1, food, opacity: food.opacity ?? 1, base: d.position.clone(), displace: o.userData.displace,
+      pop: Object.assign(new Spring(0.25, 4.6, 0.38), { target: 1 }), smear: V(),
+    };
+    d.scale.setScalar(0.25);
     dirt.push(d);
-    tween(0.25, (k) => d.scale.setScalar(Math.max(0.01, k) * (0.55 + 0.45 * Math.max(0, d.userData.health))), easeOutBack);
     return d;
   }
   return null;
+}
+
+const _o = V(), _q = new THREE.Quaternion();
+/** Every frame: splats land with a wobble, stick to the moving skin and thin out as they get wiped */
+export function updateDirt(dt) {
+  for (const d of dirt) {
+    const u = d.userData, h = Math.max(0, u.health);
+    const pop = u.pop.update(dt), s = (0.6 + 0.4 * h) * pop;
+    d.scale.set(s, s, Math.max(0.05, s * h * (2 - pop)));
+    u.smear.multiplyScalar(Math.exp(-7 * dt));
+    if (u.displace) u.displace(u.base, d.position); else d.position.copy(u.base);
+    d.position.add(u.smear);
+    d.material.opacity = u.opacity * (0.25 + 0.75 * h);
+  }
 }
 
 export function clearDirt() {
@@ -93,7 +128,7 @@ export function clearDirt() {
 let prev = null;
 let lastCall = 0;
 let squeakTimer = 0;
-const _proj = new THREE.Vector3();
+const _proj = V();
 
 /** Rub the cloth over the stains. Returns true when something was rubbed this frame. */
 export function wipeStep(dt, { onClean } = {}) {
@@ -102,12 +137,13 @@ export function wipeStep(dt, { onClean } = {}) {
   lastCall = tNow;
   if (!pointer.active) { prev = null; return false; }
   if (!prev) { prev = pointer.px.clone(); return false; }
-  const move = pointer.px.distanceTo(prev);
+  const mx = pointer.px.x - prev.x, my = pointer.px.y - prev.y;
+  const move = Math.hypot(mx, my);
   prev.copy(pointer.px);
   if (move < 0.5) return false;
   const ppu = pxPerUnit(CLOTH_Z);
-  const radius = 0.42 * ppu;
-  const amount = (move / ppu) / 1.1;
+  const radius = 0.46 * ppu;
+  const amount = (move / ppu) / 1.15;
   let touched = false;
   for (let i = dirt.length - 1; i >= 0; i--) {
     const d = dirt[i];
@@ -119,24 +155,25 @@ export function wipeStep(dt, { onClean } = {}) {
     touched = true;
     const u = d.userData;
     u.health -= amount * (1 - 0.5 * dist / radius);
-    d.material.opacity = 0.15 + 0.85 * Math.max(0, u.health);
-    d.scale.setScalar(0.55 + 0.45 * Math.max(0, u.health));
+    // dragged along by the cloth
+    d.parent.getWorldQuaternion(_q).invert();
+    u.smear.add(_o.set(mx, -my, 0).multiplyScalar(0.12 / ppu).applyQuaternion(_q)).clampLength(0, 0.09);
     if (u.health <= 0) {
-      const wp = d.getWorldPosition(new THREE.Vector3());
+      const wp = d.getWorldPosition(V());
       d.parent.remove(d);
       d.geometry.dispose();
       d.material.dispose();
       dirt.splice(i, 1);
-      sparkle(wp, 7);
+      sparkle(wp, 8);
       sfx.pop();
       onClean?.(wp);
     }
   }
   if (touched) {
-    if (isShown(cloth)) bubbles(cloth.position, 2);
+    clothState.rub = 1;
+    if (isShown(cloth) && Math.random() < dt * 40) bubbles(cloth.position, 1);
     squeakTimer -= dt;
     if (squeakTimer <= 0) { sfx.squeak(); squeakTimer = 0.09; }
-    clothMesh.rotation.z = 0.12 + Math.sin(tNow * 20) * 0.12;
   }
   return touched;
 }

@@ -26,7 +26,10 @@ Online: https://matteovalerio.github.io/Christmas-2026/
 - `index.html`, `style.css`
 - `js/main.js`: porte, passaggio tra livelli, premio
 - `js/core.js`: scena, camera, animazioni, particelle, audio, input
+- `js/sdf.js`: mini kit di scultura (forme fuse insieme e trasformate in mesh al caricamento)
+- `js/shapes.js`: materiali (pelle, stoffa, pelliccia), tubi morbidi, luci, neve; `js/decor.js`: stanze, alberi, cielo, orsetto
+- `js/face.js`: il volto animato (occhi, palpebre, sopracciglia, bocca), comune ai due bimbi
 - `js/baby.js`: la bimba 3D; `js/dirt.js`: macchie e pulizia
-- `js/brother.js`: il fratellone disturbatore
-- `js/hub.js`, `js/level-pappa.js`, `js/level-nanna.js`, `js/level-cambio.js`
+- `js/kid.js`: il modello del fratellone e i suoi gesti; `js/brother.js`: quando arriva, cosa chiede, i capricci
+- `js/hub.js`: la baita con le tre porte; `js/level-pappa.js`, `js/level-nanna.js`, `js/level-cambio.js`
 - `vendor/`: three.js r187; `assets/`: i due buoni

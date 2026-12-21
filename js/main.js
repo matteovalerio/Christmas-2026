@@ -1,6 +1,6 @@
 import {
   THREE, $, scene, ui, toast, sfx, audio, initAudio, onTap, onFrame, setFraming, wait,
-  clearTweens, clearParticles, hearts, confetti, toScreen,
+  clearTweens, clearParticles, hearts, confetti, toScreen, lighting,
 } from './core.js';
 import { createHub } from './hub.js';
 import { createBrother } from './brother.js';
@@ -32,6 +32,7 @@ const levels = [createPappa(ctx), createNanna(ctx), createCambio(ctx)];
 const hub = createHub();
 const brother = createBrother();
 scene.add(hub.group);
+brother.warmUp();
 hub.show(progress.done);
 setFraming(hub.framing);
 
@@ -50,6 +51,7 @@ function fade(on) {
 
 function showHub() {
   mode = 'hub';
+  lighting.set('outdoor');
   hub.show(progress.done);
   setFraming(hub.framing);
   ui.hud.classList.add('hidden');
@@ -65,7 +67,6 @@ async function enterLevel(i) {
   if (mode !== 'hub') return;
   mode = 'transition';
   el.hubUi.classList.add('hidden');
-  sfx.creak();
   await hub.openDoor(i);
   await fade(true);
   hub.hide();
@@ -234,7 +235,7 @@ window.addEventListener('resize', () => {
 
 /* ---------------- Frame ---------------- */
 onFrame((dt, t) => {
-  if (mode === 'hub') hub.update(dt, t);
+  if (hub.group.visible) hub.update(dt, t);
   if (current) current.update(dt, t);
   if (mode === 'level') brother.update(dt, t);
   if (mode === 'prize' && Math.random() < 0.5) confetti(1);
